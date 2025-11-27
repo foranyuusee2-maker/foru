@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Message Secret</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #000;
+            color: #fff;
+            overflow-x: hidden;
+            min-height: 100vh;
+            position: relative;
+        }
+
+        /* Popup de mot de passe */
+        #password-popup {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.9);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .password-container {
+            background: linear-gradient(135deg, #1a1a1a, #2d2d2d);
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 0 30px rgba(255, 0, 100, 0.5);
+            width: 85%;
+            max-width: 400px;
+            text-align: center;
+            border: 1px solid rgba(255, 0, 100, 0.3);
+        }
+
+        .password-container h2 {
+            margin-bottom: 20px;
+            color: #ff0064;
+            font-size: 1.8rem;
+        }
+
+        .password-container p {
+            margin-bottom: 20px;
+            color: #ccc;
+            font-size: 1rem;
+        }
+
+        #password-input {
+            width: 100%;
+            padding: 15px;
+            margin-bottom: 20px;
+            border: 2px solid #333;
+            border-radius: 8px;
+            background-color: #111;
+            color: white;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        #password-input:focus {
+            border-color: #ff0064;
+            outline: none;
+            box-shadow: 0 0 10px rgba(255, 0, 100, 0.3);
+        }
+
+        #submit-password {
+            background: linear-gradient(135deg, #ff0064, #ff4d94);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            width: 100%;
+        }
+
+        #submit-password:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(255, 0, 100, 0.4);
+        }
+
+        #error-message {
+            color: #ff3333;
+            margin-top: 10px;
+            font-size: 0.9rem;
+            display: none;
+        }
+
+        /* Contenu principal */
+        #main-content {
+            display: none;
+            padding: 20px;
+            position: relative;
+            z-index: 1;
+            min-height: 100vh;
+        }
+
+        .content-container {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 25px;
+            background-color: rgba(20, 20, 20, 0.8);
+            border-radius: 15px;
+            box-shadow: 0 0 30px rgba(255, 0, 100, 0.2);
+            border: 1px solid rgba(255, 0, 100, 0.2);
+            position: relative;
+            z-index: 2;
+        }
+
+        .title {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #ff0064;
+            font-size: 2.2rem;
+            text-shadow: 0 0 10px rgba(255, 0, 100, 0.5);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { text-shadow: 0 0 10px rgba(255, 0, 100, 0.5); }
+            50% { text-shadow: 0 0 20px rgba(255, 0, 100, 0.8); }
+            100% { text-shadow: 0 0 10px rgba(255, 0, 100, 0.5); }
+        }
+
+        .message {
+            line-height: 1.7;
+            font-size: 1.15rem;
+            color: #e0e0e0;
+            text-align: justify;
+            margin-bottom: 20px;
+        }
+
+        .message p {
+            margin-bottom: 20px;
+        }
+
+        .emoji {
+            font-size: 1.4rem;
+            vertical-align: middle;
+        }
+
+        .signature {
+            text-align: center;
+            margin-top: 30px;
+            font-style: italic;
+            color: #ff4d94;
+            font-size: 1.3rem;
+        }
+
+        .hearts {
+            text-align: center;
+            margin-top: 15px;
+            font-size: 1.8rem;
+            animation: heartbeat 1.5s infinite;
+        }
+
+        @keyframes heartbeat {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        /* Animations de fond */
+        .heart {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background-color: #ff0064;
+            transform: rotate(45deg);
+            animation: float 15s infinite linear;
+            opacity: 0.7;
+            z-index: 0;
+        }
+
+        .heart:before, .heart:after {
+            content: '';
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background-color: #ff0064;
+            border-radius: 50%;
+        }
+
+        .heart:before {
+            top: -10px;
+            left: 0;
+        }
+
+        .heart:after {
+            top: 0;
+            left: -10px;
+        }
+
+        @keyframes float {
+            0% {
+                transform: rotate(45deg) translateY(0) translateX(0);
+                opacity: 0.7;
+            }
+            25% {
+                transform: rotate(45deg) translateY(-20px) translateX(10px);
+                opacity: 0.9;
+            }
+            50% {
+                transform: rotate(45deg) translateY(-40px) translateX(-10px);
+                opacity: 0.7;
+            }
+            75% {
+                transform: rotate(45deg) translateY(-20px) translateX(10px);
+                opacity: 0.9;
+            }
+            100% {
+                transform: rotate(45deg) translateY(0) translateX(0);
+                opacity: 0.7;
+            }
+        }
+
+        /* Responsive */
+        @media (max-width: 480px) {
+            .password-container {
+                padding: 20px;
+            }
+            
+            .content-container {
+                padding: 20px;
+            }
+            
+            .title {
+                font-size: 1.8rem;
+            }
+            
+            .message {
+                font-size: 1.05rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Popup de mot de passe -->
+    <div id="password-popup">
+        <div class="password-container">
+            <h2>Accès Protégé</h2>
+            <p>Veuillez entrer le mot de passe pour accéder au message.</p>
+            <input type="password" id="password-input" placeholder="Mot de passe">
+            <button id="submit-password">Valider</button>
+            <div id="error-message">Mot de passe incorrect. Veuillez réessayer.</div>
+        </div>
+    </div>
+
+    <!-- Contenu principal -->
+    <div id="main-content">
+        <div class="content-container">
+            <h1 class="title">Pour toi 💖</h1>
+            <div class="message">
+                <p>La distance a beau jouer les trouble-fêtes, elle n'arrive pas à éteindre l'étincelle que j'ai en pensant à toi. Oui, tu me manques, mais ces moments d'absence ne font que renforcer mon envie de te retrouver pour de vrai. <span class="emoji">😔</span></p>
+                
+                <p>Je rêve de nos rires, de nos conversations sans fin... et de tout le reste. D'ailleurs, en parlant du "reste", j'ai une liste mentale de tout ce que j'ai l'intention de te faire quand je pourrai enfin te tenir dans mes bras. <span class="emoji">🤭</span></p>
+                
+                <p>Prépare-toi, le compte à rebours est lancé. <span class="emoji">😉</span></p>
+            </div>
+            <div class="signature">Je t'aime, plus que tout.</div>
+            <div class="hearts">💗💗💗💞</div>
+        </div>
+    </div>
+
+    <script>
+        // Création des cœurs animés
+        function createHearts() {
+            const container = document.body;
+            const heartCount = 20;
+            
+            for (let i = 0; i < heartCount; i++) {
+                const heart = document.createElement('div');
+                heart.classList.add('heart');
+                
+                // Position aléatoire
+                const left = Math.random() * 100;
+                const top = Math.random() * 100;
+                const size = Math.random() * 15 + 10;
+                const delay = Math.random() * 15;
+                
+                heart.style.left = `${left}%`;
+                heart.style.top = `${top}%`;
+                heart.style.width = `${size}px`;
+                heart.style.height = `${size}px`;
+                heart.style.animationDelay = `${delay}s`;
+                
+                container.appendChild(heart);
+            }
+        }
+
+        // Vérification du mot de passe
+        document.getElementById('submit-password').addEventListener('click', function() {
+            const password = document.getElementById('password-input').value;
+            const errorMessage = document.getElementById('error-message');
+            const popup = document.getElementById('password-popup');
+            const mainContent = document.getElementById('main-content');
+            
+            if (password === "Password@!?") {
+                popup.style.display = 'none';
+                mainContent.style.display = 'block';
+                createHearts();
+            } else {
+                errorMessage.style.display = 'block';
+                document.getElementById('password-input').value = '';
+                document.getElementById('password-input').focus();
+            }
+        });
+
+        // Permettre la validation avec la touche Entrée
+        document.getElementById('password-input').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                document.getElementById('submit-password').click();
+            }
+        });
+
+        // Focus automatique sur le champ de mot de passe
+        window.onload = function() {
+            document.getElementById('password-input').focus();
+        };
+    </script>
+</body>
+</html>
